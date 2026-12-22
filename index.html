@@ -1,0 +1,181 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Local machine learning prototype to classify and review customer support tickets."><title>Support Triage Desk | ML Portfolio</title>
+<style>
+*{box-sizing:border-box} :root{--nav:#0c2035;--bg:#f3f6f9;--line:#dbe4ed;--ink:#142a40;--muted:#54697c;--blue:#2359b8;--green:#09735b}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}button,textarea{font:inherit}button{cursor:pointer;padding:11px 15px;border:1px solid #bdccdc;border-radius:8px;background:white;color:var(--ink);font-weight:650;min-height:44px}button:hover{background:#eef5ff}button:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #4a8aff;outline-offset:3px}header{background:var(--nav);color:white;display:flex;align-items:center;gap:28px;padding:19px max(22px,calc((100% - 1300px)/2));justify-content:space-between}.brand{font-weight:750;display:flex;align-items:center;gap:12px;white-space:nowrap}.mark{background:#4f8af6;color:white;width:38px;height:38px;border-radius:10px;display:grid;place-items:center}.headerbadge{background:#243c54;border:1px solid #476079;padding:6px 12px;border-radius:999px;color:#e4eef8;font-size:13px;white-space:nowrap}.wrap{max-width:1300px;margin:auto;padding:30px 22px}.headline{display:flex;justify-content:space-between;gap:20px;align-items:end;margin-bottom:25px}.eyebrow{color:var(--muted);text-transform:uppercase;font-size:13px;letter-spacing:.09em;font-weight:700}h1{font-size:clamp(30px,4vw,42px);line-height:1.1;letter-spacing:-.045em;margin:8px 0}h2{font-size:22px;line-height:1.2;margin:5px 0 12px;letter-spacing:-.02em}p{margin:8px 0;color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}.stat,.card{background:white;border:1px solid var(--line);border-radius:12px;padding:21px;box-shadow:0 3px 10px #25456108;min-width:0}.stat strong{font-size:29px;letter-spacing:-.03em;display:block}.stat span{font-size:13px;font-weight:650;color:var(--muted)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}.samples{margin-top:20px;display:flex;flex-wrap:wrap;gap:8px}.samples button{font-size:13px;font-weight:600}label{display:block;font-weight:700;margin-bottom:6px}textarea{resize:vertical;background:#fbfdff;border:1px solid #b4c6d8;border-radius:8px;padding:14px;width:100%;min-height:165px;color:var(--ink)}.controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.primary{background:var(--blue);color:white;border-color:var(--blue)}.primary:hover{background:#18458f}.hint{font-size:13px;margin-top:6px}.status{padding:15px;background:#eaf8f3;color:#08654f;border:1px solid #b9e3d5;border-radius:9px;margin:10px 0 18px}.status.warning{background:#fff5e5;color:#814414;border-color:#efd1a6}.status strong{display:block;font-size:21px}.status p{font-size:14px;color:inherit}.scoreline{display:grid;grid-template-columns:100px 1fr 65px;gap:8px;align-items:center;margin:10px 0;font-size:14px}.track{height:9px;background:#edf2f7;border-radius:6px;overflow:hidden}.fill{height:100%;background:#4d78ce;border-radius:6px}.scorevalue{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}.section{border-top:1px solid var(--line);padding-top:13px;margin-top:17px}.section h3{font-size:16px;margin:0 0 5px}.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{background:#eff4fa;color:#244c76;padding:5px 9px;border-radius:6px;font-size:13px}.small{font-size:13px}.route{padding:12px;border:1px solid #d5e0eb;border-radius:9px;background:#f8fafc}.route strong{font-size:15px}.route p{font-size:14px}details{margin-top:18px;border:1px solid var(--line);border-radius:10px;padding:17px;background:white}summary{cursor:pointer;font-weight:700}footer{font-size:13px;color:var(--muted);margin-top:20px}.sr{position:absolute;left:-9999px}.sr:focus{left:15px;top:15px;background:white;z-index:3;padding:10px} [hidden]{display:none!important}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.wrap{padding:22px 15px}.headline{display:block}.stat,.card{padding:16px}}@media(max-width:440px){header{padding:14px;gap:10px}.headerbadge{font-size:10px;padding:5px}.brand{font-size:14px;gap:8px}.mark{width:30px;height:30px}.stats{gap:6px}.stat{padding:11px}.stat strong{font-size:23px}.stat span{font-size:11px}.scoreline{grid-template-columns:85px 1fr 50px}.controls button{flex:1}.samples button{width:calc(50% - 6px)}}
+
+/* Live issue research panel */
+.lookup{margin-top:20px}.lookup-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;flex-wrap:wrap}.lookup-source{font-size:13px;font-weight:700;color:#2d537c;border:1px solid #c9daeb;background:#f0f6fd;border-radius:999px;padding:6px 11px}.lookup-form{display:grid;grid-template-columns: minmax(160px,1fr) minmax(0,2.3fr) auto;gap:12px;align-items:end;margin-top:18px}.lookup-form label{font-size:14px}.lookup-form input,.lookup-form select{min-height:44px;width:100%;font:inherit;border:1px solid #b4c6d8;border-radius:8px;padding:10px 11px;background:#fbfdff;color:var(--ink)}.lookup-form button{white-space:nowrap}.lookup-status{margin:12px 0;padding:12px;border:1px solid #d4e1ee;background:#f4f8fc;border-radius:8px;font-size:14px;color:var(--muted);overflow-wrap:anywhere}.lookup-status.success{background:#eaf8f2;color:#08654f;border-color:#b9e3d5}.lookup-status.error{background:#fff5e5;color:#814414;border-color:#efd1a6}.issue-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px 0;border-top:1px solid var(--line)}.issue-body{min-width:0}.issue-body a{font-weight:700;color:var(--blue);text-decoration:none;overflow-wrap:anywhere}.issue-body a:hover{text-decoration:underline}.issue-body p{margin:4px 0 0}.issue-tag{font-size:12px;font-weight:700;padding:5px 9px;border-radius:6px;background:#eff5fb;color:#274d75;white-space:nowrap}.issue-tag.closed{background:#e6f5ed;color:#136b51}.lookup-form input:focus-visible,.issue-body a:focus-visible{outline:3px solid #4a8aff;outline-offset:3px}.lookup-form button:disabled{opacity:.7;cursor:wait}@media(max-width:760px){.lookup-form{grid-template-columns:1fr}.lookup-form button{width:100%}}
+</style></head><body><a class="sr" href="#main">Skip to workspace</a><header><div class="brand"><span class="mark" aria-hidden="true">ST</span>Support Triage Desk</div><span class="headerbadge">LOCAL ML + LIVE LOOKUP</span></header><main id="main" class="wrap">
+<div class="headline"><div><div class="eyebrow">Customer support operations</div><h1>Ticket Triage Workspace</h1><p>Classify incoming tickets, inspect category evidence, and route with a human-review safeguard.</p></div><span class="eyebrow">Portfolio prototype · fictional tickets</span></div>
+<div class="stats"><div class="stat"><span>Training examples</span><strong>50</strong><span>Labeled synthetic texts</span></div><div class="stat"><span>Support categories</span><strong>5</strong><span>One classification model</span></div><div class="stat"><span>Live public API</span><strong>GitHub</strong><span>On-demand issue search</span></div></div>
+<div class="grid"><section class="card"><div class="eyebrow">Ticket intake</div><h2>Analyze a support request</h2><p>Use a sample or enter a fictional customer ticket. Avoid real account numbers, personal information or sensitive details.</p>
+<div id="samples" class="samples" aria-label="Sample tickets"></div>
+<label for="ticket" style="margin-top:18px">Ticket description</label><textarea id="ticket" maxlength="1500"></textarea><p id="count" class="hint" aria-live="polite"></p>
+<div class="controls"><button id="analyze" class="primary">Analyze ticket</button><button id="clear">Clear input</button></div><p class="hint">Uses multinomial Naive Bayes with Laplace smoothing and a small training vocabulary.</p>
+</section><section class="card" aria-labelledby="resultTitle"><div class="eyebrow">Classification and routing</div><h2 id="resultTitle">Model result</h2><div id="result" aria-live="polite"><div id="status" class="status"><strong id="decision"></strong><p id="recommendation"></p></div>
+<div id="scores" aria-label="Normalized model scores"></div><p class="small">Relative model scores, not calibrated probabilities or measured accuracy.</p>
+<div class="section"><h3>Vocabulary evidence</h3><div id="coverage" class="small"></div><div class="chips" id="signals"></div><p class="small">Words most favoring the leading category over the runner-up. A signal is not proof.</p></div>
+<div class="section route"><strong>Recommended next action</strong><p id="action"></p></div><button id="export" style="margin-top:15px">Download triage report</button></div><p id="empty" hidden>Choose a sample or enter a fictional ticket to start.</p>
+</section></div><section class="card lookup" aria-labelledby="lookup-title"><div class="lookup-head"><div><div class="eyebrow">Live technical research</div><h2 id="lookup-title">Find related public support issues</h2><p>Check how similar software problems were reported and resolved. Search open-source issue trackers for actual results, not generated examples.</p></div><span class="lookup-source">Live · GitHub REST API</span></div><div class="lookup-form"><div><label for="live-repo">Public project</label><select id="live-repo"><option value="encode/django-rest-framework">Django REST Framework</option><option value="fastapi/fastapi">FastAPI</option><option value="pallets/flask">Flask</option><option value="python/cpython">Python</option></select></div><div><label for="live-query">Technical keywords</label><input type="search" id="live-query" maxlength="120" value="authentication" placeholder="e.g. authentication"></div><button type="button" class="primary" id="live-search">Search live issues</button></div><p class="hint">These public keywords are sent to GitHub on search. Never include a customer’s private details or credentials. <a href="https://docs.github.com/en/rest/search/search#search-issues-and-pull-requests" target="_blank" rel="noopener noreferrer">API documentation</a>.</p><div class="controls"><button id="live-example" type="button">Try Django REST Framework example</button></div><div id="live-status" class="lookup-status neutral" role="status" aria-live="polite">Ready. Search to retrieve up-to-date public issue titles, status and source links.</div><div id="live-results" aria-label="Live issue results"></div></section><details><summary>How the model works and where it can fail</summary><p>Text is normalized and tokenized, with common stop words removed. The model learns word counts by category from 50 labeled synthetic examples; Laplace smoothing prevents zero counts. Log scores combine class priors and observed word likelihoods, then are normalized. A low top score, small margin, limited known words or low vocabulary coverage trigger human review. This prototype has not been validated on real support traffic. Scores can be overconfident, especially for unusual wording or mixed requests. Ticket classification is browser-local, not a live LLM. Public issue search uses a separate GitHub API.</p></details><footer>Built for a technical portfolio · HTML, CSS and JavaScript · No account connection or automatic routing. Only the separate public issue search sends keywords to GitHub.</footer></main>
+<script>/* Lightweight supervised multinomial Naive Bayes; no external requests. */
+const categories = ['Billing','Technical','Account','Delivery','Product'];
+const examples = [
+['Billing','charged twice duplicate payment card refund invoice'],
+['Billing','subscription renewal invoice payment receipt wrong amount'],
+['Billing','refund requested because payment failed but card debited'],
+['Billing','incorrect bill charged extra tax invoice amount'],
+['Billing','cancel subscription billing refund credit card'],
+['Billing','payment transaction charged twice please reimburse'],
+['Billing','invoice receipt for purchase billing statement'],
+['Billing','credit card payment declined checkout charged'],
+['Billing','request refund of duplicate debit and transaction'],
+['Billing','unexpected subscription charge on bank statement'],
+['Technical','website app crash error loading screen not working'],
+['Technical','dashboard fails to load server timeout page error'],
+['Technical','mobile app freezes after update crash bug'],
+['Technical','integration API request returns error code'],
+['Technical','cannot upload attachment file server error'],
+['Technical','notifications broken after software update bug'],
+['Technical','slow website page loading timeout performance'],
+['Technical','app crashes screen blank after launch'],
+['Technical','button not working browser console error'],
+['Technical','service outage application unavailable server down'],
+['Account','forgot password login reset account locked'],
+['Account','cannot sign in username authentication password'],
+['Account','change email address on account profile'],
+['Account','two factor verification code login not received'],
+['Account','reset password email link expired'],
+['Account','account access locked credentials sign in'],
+['Account','update profile name email and account settings'],
+['Account','delete my account and personal information'],
+['Account','login authentication verification problem password'],
+['Account','recover account username forgotten credentials'],
+['Delivery','package shipment delayed tracking order has not arrived'],
+['Delivery','delivery courier tracking number parcel location'],
+['Delivery','order shipped but parcel missing delivery address'],
+['Delivery','wrong delivery address change shipping shipment'],
+['Delivery','package delivered to wrong address missing parcel'],
+['Delivery','track my order courier shipping status'],
+['Delivery','delivery delayed expected arrival date shipment'],
+['Delivery','parcel damaged during transit courier shipping'],
+['Delivery','shipment returned sender unsuccessful delivery'],
+['Delivery','where is package order tracking courier'],
+['Product','product availability stock colors size specifications'],
+['Product','does this item support feature compatibility'],
+['Product','recommend product model accessories material specifications'],
+['Product','how to use purchased product instructions'],
+['Product','which size fits product dimensions and material'],
+['Product','when will item restock availability variants'],
+['Product','difference between models product feature comparison'],
+['Product','product ingredients specifications details warranty'],
+['Product','item color sizes available stock catalogue'],
+['Product','can this product be used with compatible accessory']
+];
+const stop = new Set('i my me the a an this that it is are was were to for and or of on in with from by at be been please can could would should has have had will do does did not but after before as us you your'.split(' '));
+function tokens(text) { return (String(text).toLowerCase().match(/[a-z0-9]+/g)||[]).filter(w=>!stop.has(w)&&w.length>1).map(w=>w.length>4 && w.endsWith('s')?w.slice(0,-1):w); }
+function train(rows=examples){
+ const counts={},totals={},docs={},vocab=new Set();
+ categories.forEach(cat=>{counts[cat]={};totals[cat]=0;docs[cat]=0;});
+ rows.forEach(([cat,text])=>{docs[cat]++;tokens(text).forEach(w=>{vocab.add(w);counts[cat][w]=(counts[cat][w]||0)+1;totals[cat]++;});});
+ return {counts,totals,docs,vocab,n:rows.length};
+}
+function classify(text, model=train()){
+ const all=tokens(text), known=all.filter(w=>model.vocab.has(w));
+ const scores=categories.map(cat=>{let log=Math.log((model.docs[cat]+1)/(model.n+categories.length));known.forEach(w=>log+=Math.log(((model.counts[cat][w]||0)+1)/(model.totals[cat]+model.vocab.size)));return {category:cat,log};});
+ const max=Math.max(...scores.map(x=>x.log)), denom=scores.reduce((n,x)=>n+Math.exp(x.log-max),0);
+ const ranked=scores.map(x=>({category:x.category,score:Math.exp(x.log-max)/denom})).sort((a,b)=>b.score-a.score);
+ const leader=ranked[0],margin=leader.score-ranked[1].score;
+ const coverage=all.length?known.length/all.length:0;
+ const uncertain=known.length<3 || coverage<.25 || leader.score<.65 || margin<.2;
+ const signals=[...new Set(known)].map(w=>({word:w,weight:Math.log(((model.counts[leader.category][w]||0)+1)/(model.totals[leader.category]+model.vocab.size))-Math.log(((model.counts[ranked[1].category][w]||0)+1)/(model.totals[ranked[1].category]+model.vocab.size))})).filter(x=>x.weight>0).sort((a,b)=>b.weight-a.weight).slice(0,6).map(x=>x.word);
+ return {ranked,category:leader.category,uncertain,coverage,known:known.length,total:all.length,signals,margin};
+}
+const modelAPI={categories,examples,tokens,train,classify};
+if(typeof module!=='undefined')module.exports=modelAPI;
+</script><script>const model=train(), $=id=>document.getElementById(id);
+const samples=[
+['Billing','My card was charged twice. Please refund the duplicate payment.'],
+['Technical','The mobile app crashes when I open the dashboard, giving a server error.'],
+['Account','I forgot my password and the login reset link has expired.'],
+['Delivery','My shipment is late and the courier tracking says parcel missing.'],
+['Product','Which product size is compatible with this accessory? Are there other models?'],
+['Needs review','I need help with something unusual. Please contact me.']
+];
+const next={
+ Billing:'Review invoice and transaction history. Confirm duplicate charge before applying a refund.',
+ Technical:'Collect reproducible steps, platform and error details. Route to technical support.',
+ Account:'Route to account support and follow approved identity verification. Do not request passwords.',
+ Delivery:'Review order tracking and shipping status. Route missing parcel to logistics.',
+ Product:'Review the current product specifications or stock information before responding.'
+};
+let latest=null;
+function updateCount(){ $('count').textContent=$('ticket').value.length+'/1500 characters · processing stays in this browser';}
+function addChips(target,vals){target.replaceChildren(...vals.map(v=>{const e=document.createElement('span');e.textContent=v;return e;}));}
+function analyze(){let t=$('ticket').value.trim();updateCount();if(!t){$('result').hidden=true;$('empty').hidden=false;latest=null;return;}
+ const r=classify(t,model); latest={summary:t,model:'Multinomial Naive Bayes (synthetic training)',...r};$('result').hidden=false;$('empty').hidden=true;
+ $('status').className='status'+(r.uncertain?' warning':'');$('decision').textContent=r.uncertain?'Human review required':r.category+' support';$('recommendation').textContent=r.uncertain?'Weak or ambiguous evidence. Tentative category: '+r.category+'.':'Suggested route based on the learned text pattern. Human approval remains required.';
+ $('scores').replaceChildren(...r.ranked.map(item=>{const row=document.createElement('div');row.className='scoreline';const name=document.createElement('span');name.textContent=item.category;const track=document.createElement('div');track.className='track';const fill=document.createElement('div');fill.className='fill';fill.style.width=(item.score*100).toFixed(2)+'%';track.append(fill);const value=document.createElement('span');value.className='scorevalue';value.textContent=(item.score*100).toFixed(1)+'%';row.append(name,track,value);return row;}));
+ $('coverage').textContent=r.known+' of '+r.total+' processed words recognized ('+Math.round(r.coverage*100)+'%).';addChips($('signals'),r.signals.length?r.signals:['No distinguishing known terms']);
+ $('action').textContent=r.uncertain?'Do not auto-route. Ask for clarification or have a reviewer assign a category.':next[r.category];
+}
+samples.forEach(([label,t])=>{let b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{$('ticket').value=t;analyze()};$('samples').append(b)});
+$('ticket').oninput=()=>{updateCount();latest=null;$('result').hidden=true;$('empty').hidden=false;};
+$('analyze').onclick=analyze;$('clear').onclick=()=>{$('ticket').value='';analyze();$('ticket').focus();};
+$('export').onclick=()=>{if(!latest)return;const r=latest;const lines=['Support Triage Desk — prototype report','Category: '+r.category,'Routing: '+(r.uncertain?'Human review required':'Suggested category; approve manually'),'Ticket: '+r.summary,'Relative model scores (not calibrated):',...r.ranked.map(s=>s.category+': '+(s.score*100).toFixed(1)+'%'),'Evidence: '+r.signals.join(', '),'Known words: '+r.known+'/'+r.total,'Next action: '+$('action').textContent,'Synthetic training only; no actual routing or sending took place.'];const url=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/plain'}));const a=document.createElement('a');a.href=url;a.download='support-triage-report.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),500);};
+$('ticket').value=samples[0][1];analyze();
+</script><script>/* Public, unauthenticated GitHub REST search. Only sends deliberately entered public keywords. */
+const repos = {'encode/django-rest-framework':'Django REST Framework','fastapi/fastapi':'FastAPI','pallets/flask':'Flask','python/cpython':'Python'};
+function lookupURL(repo,keywords){
+  if(!Object.hasOwn(repos,repo))throw Error('Choose a supported repository.');
+  const clean=String(keywords).trim().replace(/\s+/g,' ');
+  if(!clean||clean.length>120)throw Error('Enter 2–120 characters of public technical keywords.');
+  if(clean.length<2)throw Error('Enter at least two characters.');
+  if(/\b\S+@\S+\.\S+\b|\b\d{7,}\b|\b(?:password|secret|token|api[ -]?key)\s*[:=]/i.test(clean))throw Error('Remove personal information, account numbers and credentials before searching.');
+  // Preserve words and phrases, do not accept injected GitHub query qualifiers.
+  const words=clean.replace(/[^\p{L}\p{N}\s._-]/gu,' ').trim().replace(/\s+/g,' ');
+  if(words.length<2)throw Error('Enter public technical keywords.');
+  const p = new URLSearchParams({q:words+' repo:'+repo+' is:issue',per_page:'6',sort:'best-match'});
+  p.delete('sort'); // GitHub defaults to best match.
+  return 'https://api.github.com/search/issues?'+p.toString();
+}
+function normalizeResults(data){
+  if(!data||!Array.isArray(data.items))throw Error('Unexpected response from GitHub.');
+  return data.items.filter(x=>!x.pull_request&&typeof x.title==='string'&&typeof x.html_url==='string'&&/^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/issues\/\d+$/.test(x.html_url)).slice(0,6).map(x=>({title:x.title,state:x.state==='closed'?'Closed':'Open',link:x.html_url,number:x.number,updated:typeof x.updated_at==='string'?x.updated_at.slice(0,10):'',comments:Number.isFinite(x.comments)?x.comments:0}));
+}
+async function searchPublicIssues(repo,keywords,fetcher=fetch){
+  const url=lookupURL(repo,keywords);
+  const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),12000);
+  try{
+    const response=await fetcher(url,{headers:{Accept:'application/vnd.github+json'},signal:ctl.signal,credentials:'omit'});
+    if(response.status===403||response.status===429)throw Error('GitHub’s public search limit has been reached. Wait briefly and retry.');
+    if(response.status===422)throw Error('GitHub did not accept that query. Try fewer words.');
+    if(!response.ok)throw Error('GitHub returned HTTP '+response.status+'. Try again later.');
+    const data=await response.json();
+    return {items:normalizeResults(data),total:Number.isFinite(data.total_count)?data.total_count:null,partial:!!data.incomplete_results,checked:new Date().toISOString()};
+  }catch(e){if(e.name==='AbortError')throw Error('GitHub did not respond within 12 seconds. Try again.');if(e instanceof TypeError)throw Error('Could not reach GitHub. Check your internet connection and try again.');throw e;}finally{clearTimeout(timer);}
+}
+function initLookup(){
+  const el=id=>document.getElementById(id), go=el('live-search'), query=el('live-query'), repo=el('live-repo'), status=el('live-status'), list=el('live-results');
+  function render(result){
+    list.replaceChildren();
+    if(!result.items.length){status.textContent='No matching public issues returned. Try a different keyword or repository.';status.className='lookup-status neutral';return;}
+    status.className='lookup-status success';status.textContent='Live GitHub response: '+result.items.length+' shown'+(result.total===null?'':' · '+result.total+' matching issues')+(result.partial?' · Partial search response':'')+' · Checked '+new Date(result.checked).toLocaleTimeString();
+    for(const it of result.items){
+      const box=document.createElement('article');box.className='issue-row';
+      const details=document.createElement('div');details.className='issue-body';
+      const a=document.createElement('a');a.textContent=it.title;a.href=it.link;a.target='_blank';a.rel='noopener noreferrer';
+      const meta=document.createElement('p');meta.className='small';meta.textContent='#'+it.number+' · '+(it.updated?'Updated '+it.updated+' · ':'')+it.comments+' comments';
+      details.append(a,meta);const badge=document.createElement('span');badge.className='issue-tag '+it.state.toLowerCase();badge.textContent=it.state;
+      box.append(details,badge);list.append(box);
+    }
+  }
+  go.onclick=async function(){
+    list.replaceChildren();status.className='lookup-status neutral';status.textContent='Contacting the public GitHub API…';go.disabled=true;go.textContent='Searching…';
+    try{render(await searchPublicIssues(repo.value,query.value));}catch(e){status.className='lookup-status error';status.textContent=e.message+' No results are fabricated.';}finally{go.disabled=false;go.textContent='Search live issues';}
+  };
+  query.onkeydown=function(e){if(e.key==='Enter'&&!go.disabled){e.preventDefault();go.onclick();}};
+  el('live-example').onclick=function(){query.value='authentication';repo.value='encode/django-rest-framework';go.onclick();};
+}
+if(typeof document!=='undefined')initLookup();
+if(typeof module!=='undefined')module.exports={lookupURL,normalizeResults,searchPublicIssues};
+</script></body></html>

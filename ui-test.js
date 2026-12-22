@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const html=fs.readFileSync('index.html','utf8'), scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]);
+class Element{constructor(tag){this.tag=tag;this.children=[];this.style={};this.hidden=false;this.value='';this.textContent='';this.className='';}append(...c){this.children.push(...c);}replaceChildren(...c){this.children=[...c];}click(){if(this.tag==='a') downloads.push(this.download);else this.onclick?.();}focus(){}}
+const ids=Object.fromEntries([...html.matchAll(/id="([^"]+)"/g)].map(m=>[m[1],new Element('id')]));
+let downloads=[],blobs=[];const sandbox={document:{getElementById:id=>ids[id],createElement:tag=>new Element(tag)},Blob,URL:{createObjectURL:blob=>(blobs.push(blob),'blob:test'),revokeObjectURL(){}},setTimeout:()=>{}};
+vm.createContext(sandbox);scripts.forEach(src=>vm.runInContext(src,sandbox));assert.equal(ids.decision.textContent,'Billing support');assert.equal(ids.scores.children.length,5);
+const want=['Billing support','Technical support','Account support','Delivery support','Product support','Human review required'];
+ids.samples.children.forEach((el,i)=>{el.click();assert.equal(ids.decision.textContent,want[i]);assert.equal(ids.result.hidden,false);assert.equal(ids.scores.children.length,5);});
+ids.export.click();assert.deepEqual(downloads,['support-triage-report.txt']);
+(async()=>{assert.match(await blobs[0].text(),/Human review required/);assert.match(await blobs[0].text(),/no actual routing/);ids.ticket.value='my refund invoice payment charged twice';ids.ticket.oninput();assert.equal(ids.result.hidden,true);ids.analyze.click();assert.equal(ids.decision.textContent,'Billing support');ids.clear.click();assert.equal(ids.ticket.value,'');assert.equal(ids.result.hidden,true);assert.equal(ids.empty.hidden,false);ids.analyze.click();assert.equal(ids.empty.hidden,false);console.log('UI tests passed: all six sample buttons, custom text edit and analysis, stale-result removal, export content and clear/reset.');})();
