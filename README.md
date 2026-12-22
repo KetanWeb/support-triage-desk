@@ -1,5 +1,7 @@
 # Support Triage Desk
 
+![Support Triage Desk operations console](support-triage-desk.jpg)
+
 A responsive customer-support research prototype that demonstrates **actual local supervised text classification**. Open `index.html` in a modern browser. No install, server, API key, external libraries, or network calls are required.
 
 ## What it does
